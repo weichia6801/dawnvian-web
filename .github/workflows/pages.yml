@@ -1,0 +1,36 @@
+# 把 site.zip 解開後發佈到 GitHub Pages。更新網站：上傳新的 site.zip 覆蓋舊的就會自動重新發佈。
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths: [site.zip, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip site
+        run: |
+          mkdir _site
+          unzip -q site.zip -d _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
